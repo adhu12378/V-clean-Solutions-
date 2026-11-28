@@ -1,8 +1,8 @@
 # Roadmap
 
 - [x] Simplify quote and booking enquiries into one account-free form; verify both buttons and mobile layout
-- [ ] Verify real storage and Google Sheets delivery — database is paused; awaiting permission to resume
-- [ ] Recheck administrator access — blocked by paused database
+- [ ] Verify real storage and Google Sheets delivery — database resumed; waiting for it to finish starting
+- [ ] Recheck administrator access — waiting for database startup
 
 - [x] Glassmorphism sticky navigation
 - [x] Animated hero with three photo cards
@@ -32,4 +32,4 @@
 - [x] Add owner-only /admin sign-in, admin profile, enquiry search, booking and status management
 - [x] Prepare notification settings and new-enquiry send pipeline; explain Resend domain setup
 - [x] Verify database permission rules and signed-out access
-- [ ] Verify advaithsunil2001@gmail.com dashboard access and saved updates — database paused; first verified sign-in also needs checking
+- [ ] Verify advaithsunil2001@gmail.com dashboard access and saved updates — database resumed; first verified sign-in needs checking
