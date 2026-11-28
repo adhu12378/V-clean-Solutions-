@@ -5,7 +5,6 @@ import {
   BadgeCheck,
   Building2,
   CalendarDays,
-  Check,
   CheckCircle2,
   ChevronRight,
   Clock3,
@@ -32,6 +31,7 @@ import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { WHATSAPP_URL } from "@/lib/contact";
 import { useServerFn } from "@tanstack/react-start";
 import { submitEnquiry } from "@/lib/enquiries.functions";
+import { enquirySchema } from "@/lib/enquiry-schema";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -73,15 +73,6 @@ const services: Service[] = [
   { name: "Disinfection & Turnover", short: "Fast, hygienic resets between guests or tenants.", icon: Leaf, frequency: "Every turnover", checklist: ["High-touch disinfection", "Kitchen & bathroom reset", "Linen change", "Supply check", "Photo-ready finish"] },
 ];
 
-const addOns = [
-  "Oven Deep Scrub",
-  "Fridge & Freezer",
-  "Interior Windows",
-  "Carpet Steam",
-  "Balcony",
-  "Hypoallergenic Eco Kit",
-] as const;
-
 const reviews = [
   { name: "Rachel M.", location: "Luton", service: "Home cleaning", quote: "The whole house felt lighter. Thoughtful, punctual and genuinely spotless — even the details I usually miss." },
   { name: "Daniel K.", location: "Dunstable", service: "Move-out", quote: "Our move-out clean was immaculate. The agent commented on it, and our full deposit came straight back." },
@@ -115,7 +106,6 @@ function VCleanPage() {
   const [serviceDetail, setServiceDetail] = useState<Service | null>(null);
   const [selectedService, setSelectedService] = useState<Service>(services[0] ?? { name: "Residential Cleaning", short: "A reliable reset for calm, comfortable homes.", icon: Sparkles, frequency: "Weekly or fortnightly", checklist: [] });
   const [hours, setHours] = useState(3);
-  const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
   const [postcode, setPostcode] = useState("");
   const [coverage, setCoverage] = useState<{ ok: boolean; message: string; detail: string } | null>(null);
   const [reveal, setReveal] = useState(52);
@@ -151,12 +141,17 @@ function VCleanPage() {
     setSubmitting(true);
     setSubmissionError("");
     try {
-      const result = await saveEnquiry({ data: {
+      const input = enquirySchema.safeParse({
         customer_name: form.get("name"), email: form.get("email"), phone: form.get("phone"),
         postcode, address: form.get("address"), service_type: selectedService.name,
-        property_size_hours: hours, add_ons: selectedAddOns,
+        property_size_hours: hours, add_ons: [],
         preferred_date: form.get("preferred_date"), arrival_window: form.get("arrival_window"),
-      } });
+      });
+      if (!input.success) {
+        setSubmissionError(input.error.issues[0]?.message ?? "Please check your enquiry details.");
+        return;
+      }
+      const result = await saveEnquiry({ data: input.data });
       setEnquiryReference(result.reference);
       setConfirmed(true);
     } catch (error) {
@@ -258,16 +253,20 @@ function VCleanPage() {
 
       <section id="book" className="scroll-mt-20 bg-background py-24">
         <div className="mx-auto max-w-7xl px-5 lg:px-8"><SectionHeading eyebrow="Request a quote" title="Your spotless space starts here." copy="Tell us what you need and we’ll contact you with a tailored quote." />
-          <form onSubmit={submitBooking} className="glass-panel mt-12 grid overflow-hidden rounded-lg lg:grid-cols-[1fr_340px]">
-            <div className="space-y-10 p-5 sm:p-9">
-              <FormStep number="01" title="Choose a service"><div className="grid gap-3 sm:grid-cols-2">{services.map((service) => <label key={service.name} className={`cursor-pointer rounded-md border p-4 transition ${selectedService.name === service.name ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-accent"}`}><input type="radio" name="service" value={service.name} checked={selectedService.name === service.name} onChange={() => setSelectedService(service)} className="sr-only" /><span className="flex items-center justify-between gap-3 text-sm font-semibold"><span>{service.name}</span><span>Quote</span></span></label>)}</div></FormStep>
-              <FormStep number="02" title="Property size / estimated time"><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[[2, "Studio / small"], [3, "1–2 bedrooms"], [4, "3–4 bedrooms"], [6, "Large / office"]].map(([value, label]) => <label key={value} className={`cursor-pointer rounded-md border p-4 text-center ${hours === value ? "border-accent bg-accent/10" : "border-border"}`}><input type="radio" name="hours" value={value} checked={hours === value} onChange={() => setHours(Number(value))} className="sr-only" /><strong className="block font-display text-xl">{value} hrs</strong><small className="text-muted-foreground">{label}</small></label>)}</div></FormStep>
-              <FormStep number="03" title="Useful add-ons"><div className="grid gap-3 sm:grid-cols-2">{addOns.map((name) => { const active = selectedAddOns.includes(name); return <label key={name} className={`flex cursor-pointer items-center justify-between rounded-md border p-4 ${active ? "border-accent bg-accent/10" : "border-border"}`}><input type="checkbox" checked={active} onChange={() => setSelectedAddOns(active ? selectedAddOns.filter((item) => item !== name) : [...selectedAddOns, name])} className="sr-only" /><span className="flex items-center gap-3 text-sm font-medium"><span className={`grid size-5 place-items-center rounded-sm border ${active ? "border-accent bg-accent text-accent-foreground" : "border-input"}`}>{active && <Check className="size-3" />}</span>{name}</span><strong className="text-accent">Quote</strong></label>; })}</div></FormStep>
-              <FormStep number="04" title="Your address"><div className="grid gap-3 sm:grid-cols-[0.45fr_1fr]"><input required placeholder="Postcode" value={postcode} onChange={(e) => setPostcode(e.target.value)} onBlur={() => postcode && checkPostcode()} className="form-field uppercase" /><input required name="address" placeholder="Address line" className="form-field" /></div>{coverage && <p className={`mt-3 flex items-center gap-2 text-sm font-semibold ${coverage.ok ? "text-accent" : "text-destructive"}`}>{coverage.ok ? <CheckCircle2 className="size-4" /> : <MapPin className="size-4" />}{coverage.message}</p>}</FormStep>
-              <FormStep number="05" title="Preferred time"><div className="grid gap-3 sm:grid-cols-2"><label><span className="mb-2 block text-xs font-bold uppercase text-muted-foreground">Date</span><input required name="preferred_date" type="date" className="form-field" /></label><label><span className="mb-2 block text-xs font-bold uppercase text-muted-foreground">Arrival window</span><select required name="arrival_window" className="form-field"><option>9:00 AM – 11:00 AM</option><option>11:00 AM – 1:00 PM</option><option>1:00 PM – 3:00 PM</option><option>3:00 PM – 5:00 PM</option></select></label></div></FormStep>
-              <FormStep number="06" title="Contact details"><div className="grid gap-3 sm:grid-cols-2"><input required name="name" placeholder="Full name" className="form-field" /><input required name="phone" type="tel" placeholder="Phone number" className="form-field" /><input required name="email" type="email" placeholder="Email address" className="form-field sm:col-span-2" /></div></FormStep>
+          <form onSubmit={submitBooking} className="mt-8 max-w-3xl space-y-5" aria-label="Cleaning enquiry">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="text-sm font-medium">Full name<input required name="name" autoComplete="name" maxLength={150} className="form-field mt-2" /></label>
+              <label className="text-sm font-medium">Phone number<input required name="phone" type="tel" autoComplete="tel" minLength={5} maxLength={40} className="form-field mt-2" /></label>
+              <label className="text-sm font-medium">Email address<input required name="email" type="email" autoComplete="email" maxLength={254} className="form-field mt-2" /></label>
+              <label className="text-sm font-medium">Cleaning service<select name="service" value={selectedService.name} onChange={e => { const service = services.find(item => item.name === e.target.value); if (service) setSelectedService(service); }} className="form-field mt-2">{services.map(service => <option key={service.name}>{service.name}</option>)}</select></label>
+              <label className="text-sm font-medium">Postcode<input required name="postcode" autoComplete="postal-code" minLength={2} maxLength={12} value={postcode} onChange={e => setPostcode(e.target.value)} className="form-field mt-2 uppercase" /></label>
+              <label className="text-sm font-medium">Cleaning address<input required name="address" autoComplete="street-address" maxLength={500} className="form-field mt-2" /></label>
+              <label className="text-sm font-medium">Property size<select name="hours" value={hours} onChange={e => setHours(Number(e.target.value))} className="form-field mt-2"><option value={2}>Studio / small</option><option value={3}>1–2 bedrooms</option><option value={4}>3–4 bedrooms</option><option value={6}>Large property / office</option></select></label>
+              <label className="text-sm font-medium">Preferred date<input required name="preferred_date" type="date" className="form-field mt-2" /></label>
+              <label className="text-sm font-medium sm:col-span-2">Preferred arrival window<select required name="arrival_window" className="form-field mt-2"><option>9:00 AM – 11:00 AM</option><option>11:00 AM – 1:00 PM</option><option>1:00 PM – 3:00 PM</option><option>3:00 PM – 5:00 PM</option></select></label>
             </div>
-            <aside className="bg-secondary p-6 text-primary-foreground sm:p-8 lg:sticky lg:top-20 lg:h-fit"><p className="text-xs font-bold uppercase text-accent">Your quote request</p><h3 className="mt-3 font-display text-2xl">{selectedService.name}</h3><div className="mt-8 space-y-4 border-y border-primary-foreground/15 py-6 text-sm"><p className="flex justify-between"><span className="text-primary-foreground/65">Cleaning time</span><strong>{hours} hours</strong></p><p className="flex justify-between"><span className="text-primary-foreground/65">Add-ons</span><strong>{selectedAddOns.length || "None"}</strong></p></div><div className="mt-6"><span className="text-sm text-primary-foreground/65">Pricing</span><Button asChild variant="link" className="mt-2 h-auto px-0 font-display text-2xl text-mint"><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">DM for quote</a></Button></div><p className="mt-3 text-xs leading-5 text-primary-foreground/55">We’ll review your details and send you a tailored quote.</p>{submissionError && <p role="alert" className="mt-5 text-sm text-destructive">{submissionError}</p>}<Button type="submit" disabled={submitting} className="mt-8 h-13 w-full bg-mint text-primary hover:bg-mint/90">{submitting ? "Saving enquiry…" : "Request my quote"} <ArrowRight /></Button><p className="mt-4 text-center text-xs text-primary-foreground/55">No payment required today</p></aside>
+            {submissionError && <p role="alert" className="text-sm text-destructive">{submissionError}</p>}
+            <div className="flex flex-wrap items-center gap-4 border-t border-border pt-5"><Button type="submit" disabled={submitting} size="lg">{submitting ? "Sending enquiry…" : "Request my quote"}<ArrowRight /></Button><p className="text-sm text-muted-foreground">We’ll contact you with a tailored quote.</p></div>
           </form>
         </div>
       </section>
@@ -276,7 +275,7 @@ function VCleanPage() {
 
       {serviceDetail && <div className="fixed inset-0 z-50 grid place-items-center bg-overlay p-4" role="dialog" aria-modal="true" aria-labelledby="service-title" onMouseDown={(e) => e.currentTarget === e.target && setServiceDetail(null)}><div className="relative w-full max-w-xl rounded-lg bg-card p-7 shadow-2xl sm:p-9"><Button variant="ghost" size="icon" className="absolute right-4 top-4" onClick={() => setServiceDetail(null)} aria-label="Close service details"><X /></Button><p className="section-eyebrow">DM for quote</p><h2 id="service-title" className="mt-3 pr-10 font-display text-3xl">{serviceDetail.name}</h2><p className="mt-3 text-muted-foreground">{serviceDetail.short}</p><div className="mt-7 rounded-md bg-soft p-5"><p className="text-xs font-bold uppercase text-muted-foreground">Every clean includes</p><ul className="mt-4 grid gap-3 sm:grid-cols-2">{serviceDetail.checklist.map((item) => <li key={item} className="flex items-center gap-2 text-sm"><CheckCircle2 className="size-4 text-accent" />{item}</li>)}</ul></div><p className="mt-5 flex items-center gap-2 text-sm"><CalendarDays className="size-4 text-accent" /><strong>Recommended:</strong> {serviceDetail.frequency}</p><Button size="lg" className="mt-7 w-full" onClick={() => selectForBooking(serviceDetail)}>Select for quote <ArrowRight /></Button></div></div>}
 
-      {confirmed && <div className="fixed inset-0 z-50 grid place-items-center bg-overlay p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><div className="w-full max-w-md rounded-lg bg-card p-8 text-center shadow-2xl"><span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/10 text-accent"><CheckCircle2 className="size-8" /></span><p className="section-eyebrow mt-6">Request received</p><h2 id="confirm-title" className="mt-3 font-display text-3xl">Your quote is on its way.</h2><p className="mt-4 leading-7 text-muted-foreground">We’ll contact you within 24 hours with a tailored quote for your {selectedService.name.toLowerCase()}.</p><div className="mt-6 rounded-md bg-soft p-4 text-sm"><strong className="block">Enquiry {enquiryReference}</strong><strong>{hours} hours · {selectedAddOns.length} add-ons</strong><span className="mt-1 block text-muted-foreground">VClean Solutions, Luton</span></div><Button className="mt-7 w-full" onClick={() => setConfirmed(false)}>Done</Button></div></div>}
+      {confirmed && <div className="fixed inset-0 z-50 grid place-items-center bg-overlay p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><div className="w-full max-w-md rounded-lg bg-card p-8 text-center shadow-2xl"><span className="mx-auto grid size-16 place-items-center rounded-full bg-accent/10 text-accent"><CheckCircle2 className="size-8" /></span><p className="section-eyebrow mt-6">Request received</p><h2 id="confirm-title" className="mt-3 font-display text-3xl">Your enquiry is saved.</h2><p className="mt-4 leading-7 text-muted-foreground">We’ll contact you within 24 hours with a tailored quote for your {selectedService.name.toLowerCase()}.</p><div className="mt-6 rounded-md bg-soft p-4 text-sm"><strong className="block">Enquiry {enquiryReference}</strong><span>{selectedService.name}</span><span className="mt-1 block text-muted-foreground">VClean Solutions, Luton</span></div><Button className="mt-7 w-full" onClick={() => setConfirmed(false)}>Done</Button></div></div>}
       <Button asChild variant="outline" size="icon" className="whatsapp-float fixed bottom-5 right-5 z-40 size-14 border-whatsapp/40 bg-background/90 text-whatsapp backdrop-blur-xl hover:bg-secondary hover:text-whatsapp"><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="Need help? Chat on WhatsApp" title="Chat on WhatsApp"><WhatsAppIcon className="size-7!" /><span className="pointer-events-none absolute right-16 whitespace-nowrap rounded-full border border-border bg-background/95 px-3 py-2 text-xs font-semibold text-foreground">Chat on WhatsApp</span></a></Button>
     </main>
   );
@@ -287,7 +286,5 @@ function BrandLogo({ className }: { className: string }) { return <span classNam
 function SectionHeading({ eyebrow, title, copy }: { eyebrow: string; title: string; copy: string }) { return <div className="max-w-2xl"><p className="section-eyebrow">{eyebrow}</p><h2 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">{title}</h2><p className="mt-4 max-w-xl leading-7 text-muted-foreground">{copy}</p></div>; }
 
 function Stars() { return <span className="flex gap-0.5 text-gold" aria-label="5 out of 5 stars">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="size-4 fill-current" />)}</span>; }
-
-function FormStep({ number, title, children }: { number: string; title: string; children: React.ReactNode }) { return <fieldset><legend className="mb-5 flex items-center gap-3 font-display text-xl"><span className="text-xs font-bold text-accent">{number}</span>{title}</legend>{children}</fieldset>; }
 
 function FooterGroup({ title, children }: { title: string; children: React.ReactNode }) { return <div><h3 className="mb-5 text-xs font-bold uppercase text-accent">{title}</h3><div className="flex flex-col gap-3 text-sm text-primary-foreground/65 [&_a]:flex [&_a]:items-center [&_a]:gap-2 [&_a]:transition-colors [&_a:hover]:text-mint [&_span]:flex [&_span]:items-center [&_span]:gap-2 [&_svg]:size-4">{children}</div></div>; }

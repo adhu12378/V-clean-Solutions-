@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Simplify quote and booking enquiries into one account-free form; verify both buttons and mobile layout
+- [ ] Verify real storage and Google Sheets delivery — database is paused; awaiting permission to resume
+- [ ] Recheck administrator access — blocked by paused database
+
 - [x] Glassmorphism sticky navigation
 - [x] Animated hero with three photo cards
 - [x] Why-us section
@@ -23,9 +27,9 @@
 - [x] Save account-free customer enquiries in Lovable Cloud with unique references and private read access
 - [x] Add header Enquire Now linked to the existing enquiry form
 - [x] Verify a real submission and database security; remove only the test entry
-- [ ] Activate and verify Resend delivery — connected; awaits a verified sender address
+- [ ] Activate and verify Resend delivery — connected; awaits a Resend-verified sender address and active database
 - [x] Create and verify automatic Google Sheets customer tracker copy
 - [x] Add owner-only /admin sign-in, admin profile, enquiry search, booking and status management
 - [x] Prepare notification settings and new-enquiry send pipeline; explain Resend domain setup
 - [x] Verify database permission rules and signed-out access
-- [ ] Verify advaithsunil2001@gmail.com dashboard access and saved updates — blocked until first verified sign-in; no auth users exist
+- [ ] Verify advaithsunil2001@gmail.com dashboard access and saved updates — database paused; first verified sign-in also needs checking

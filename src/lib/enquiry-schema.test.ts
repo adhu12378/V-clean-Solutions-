@@ -23,4 +23,9 @@ describe("account-free enquiry intake", () => {
   it("rejects missing customer contact information", () => {
     assert.equal(enquirySchema.safeParse({ ...enquiry, email: "" }).success, false);
   });
+  it("accepts the simple quote form without add-on selections", () => {
+    const result = enquirySchema.parse({ ...enquiry, add_ons: [] });
+    assert.deepEqual(result.add_ons, []);
+    assert.equal(result.service_type, "Residential Cleaning");
+  });
 });
