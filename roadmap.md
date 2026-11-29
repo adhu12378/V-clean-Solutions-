@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Diagnose the reported quote submission error and verify a real enquiry reaches storage and Google Sheets
+
 - [x] Simplify quote and booking enquiries into one account-free form; verify both buttons and mobile layout
 - [ ] Verify real storage and Google Sheets delivery — database resumed; waiting for it to finish starting
 - [ ] Recheck administrator access — waiting for database startup
