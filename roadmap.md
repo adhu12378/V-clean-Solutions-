@@ -1,10 +1,10 @@
 # Roadmap
 
-- [ ] Diagnose the reported quote submission error and verify a real enquiry reaches storage and Google Sheets
+- [ ] Diagnose the reported quote submission error — fresh submission succeeds; awaiting the exact error or screenshot
 
 - [x] Simplify quote and booking enquiries into one account-free form; verify both buttons and mobile layout
-- [ ] Verify real storage and Google Sheets delivery — database resumed; waiting for it to finish starting
-- [ ] Recheck administrator access — waiting for database startup
+- [x] Verify real storage and Google Sheets delivery — database healthy; real form submissions confirmed in both destinations and test rows removed
+- [x] Recheck administrator access — approved account sees enquiries and saves status changes after reload
 
 - [x] Glassmorphism sticky navigation
 - [x] Animated hero with three photo cards
@@ -29,9 +29,9 @@
 - [x] Save account-free customer enquiries in Lovable Cloud with unique references and private read access
 - [x] Add header Enquire Now linked to the existing enquiry form
 - [x] Verify a real submission and database security; remove only the test entry
-- [ ] Activate and verify Resend delivery — connected; awaits a Resend-verified sender address and active database
+- [ ] Activate and verify Resend delivery — connected; awaits a Resend-verified sender address
 - [x] Create and verify automatic Google Sheets customer tracker copy
 - [x] Add owner-only /admin sign-in, admin profile, enquiry search, booking and status management
 - [x] Prepare notification settings and new-enquiry send pipeline; explain Resend domain setup
 - [x] Verify database permission rules and signed-out access
-- [ ] Verify advaithsunil2001@gmail.com dashboard access and saved updates — database resumed; first verified sign-in needs checking
+- [x] Verify advaithsunil2001@gmail.com dashboard access and saved updates
