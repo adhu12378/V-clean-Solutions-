@@ -1,6 +1,8 @@
 # Roadmap
 
-- [ ] Diagnose the reported quote submission error — fresh submission succeeds; awaiting the exact error or screenshot
+- [x] Configure Netlify whole-site 200 reverse proxy; configuration tests pass and destination enquiry VC-1004 is confirmed in Cloud and Google Sheets
+- [ ] Deploy the proxy and verify quote submission at vcleansolutions.co.uk — requires a Netlify deployment; no Netlify connection or deployment credential is available here
+- [x] Diagnose the live custom-domain quote error — Netlify runs a separate server without Cloud private settings; reverse proxy avoids duplicating those credentials
 
 - [x] Simplify quote and booking enquiries into one account-free form; verify both buttons and mobile layout
 - [x] Verify real storage and Google Sheets delivery — database healthy; real form submissions confirmed in both destinations and test rows removed

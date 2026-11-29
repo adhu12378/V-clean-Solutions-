@@ -1,5 +1,13 @@
 [build]
-  command = "bun run build"
-  # Nitro auto-detects Netlify and writes static assets to `dist`
-  # (the server function goes to .netlify/functions-internal).
-  publish = "dist"
+  # Netlify is only a reverse proxy. Lovable runs the application and retains
+  # the private Cloud/Sheets credentials; do not build a second server here.
+  command = "mkdir -p netlify-proxy"
+  publish = "netlify-proxy"
+
+[[redirects]]
+  # Proxy HTML, matching assets, and POST server-function calls together.
+  # A 200 rewrite retains vcleansolutions.co.uk in the visitor's address bar.
+  from = "/*"
+  to = "https://vclean-shine-hub.lovable.app/:splat"
+  status = 200
+  force = true
